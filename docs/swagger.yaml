@@ -1,0 +1,629 @@
+openapi: 3.0.0
+info:
+  title: Driver Management System API
+  description: Taksi sürücü yönetim sistemi için microservice mimarisi API dokümantasyonu
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: http://localhost:8080
+    description: API Gateway (Development)
+  - url: http://localhost:8081
+    description: Driver Service (Development)
+
+tags:
+  - name: Authentication
+    description: Kimlik doğrulama işlemleri
+  - name: Drivers
+    description: Sürücü yönetim işlemleri
+  - name: Health
+    description: Servis sağlık kontrolleri
+
+paths:
+  # Authentication Endpoints
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Kullanıcı girişi
+      description: Kullanıcı adı ve şifre ile giriş yapıp JWT token alır
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                  example: admin
+                password:
+                  type: string
+                  example: admin123
+      responses:
+        '200':
+          description: Başarılı giriş
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: JWT token
+                  expiresAt:
+                    type: integer
+                    description: Token'ın geçerlilik süresi (Unix timestamp)
+        '400':
+          description: Geçersiz istek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Geçersiz kullanıcı adı veya şifre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/auth/verify:
+    get:
+      tags:
+        - Authentication
+      summary: Token doğrulama
+      description: Gönderilen JWT token'ın geçerli olup olmadığını kontrol eder
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Token geçerli
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  userId:
+                    type: string
+                  username:
+                    type: string
+                  role:
+                    type: string
+        '401':
+          description: Geçersiz veya süresi dolmuş token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Driver Endpoints
+  /api/v1/drivers:
+    get:
+      tags:
+        - Drivers
+      summary: Tüm sürücüleri listele
+      description: Sistemdeki tüm taksi sürücülerini getirir
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Driver'
+        '401':
+          description: Yetkisiz erişim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Drivers
+      summary: Yeni sürücü ekle
+      description: Sisteme yeni bir taksi sürücüsü ekler
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDriverRequest'
+      responses:
+        '201':
+          description: Sürücü başarıyla oluşturuldu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+        '400':
+          description: Geçersiz istek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yetkisiz erişim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/drivers/{id}:
+    get:
+      tags:
+        - Drivers
+      summary: Sürücü detayı
+      description: ID'ye göre belirli bir sürücünün bilgilerini getirir
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Sürücü ID'si (MongoDB ObjectID)
+          schema:
+            type: string
+            example: 507f1f77bcf86cd799439011
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+        '400':
+          description: Geçersiz ID formatı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Sürücü bulunamadı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yetkisiz erişim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Drivers
+      summary: Sürücü bilgilerini güncelle
+      description: Belirli bir sürücünün bilgilerini günceller
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Sürücü ID'si (MongoDB ObjectID)
+          schema:
+            type: string
+            example: 507f1f77bcf86cd799439011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDriverRequest'
+      responses:
+        '200':
+          description: Güncelleme başarılı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Driver updated successfully
+        '400':
+          description: Geçersiz istek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yetkisiz erişim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Drivers
+      summary: Sürücü sil
+      description: Belirli bir sürücüyü sistemden siler
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Sürücü ID'si (MongoDB ObjectID)
+          schema:
+            type: string
+            example: 507f1f77bcf86cd799439011
+      responses:
+        '200':
+          description: Silme başarılı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Driver deleted successfully
+        '400':
+          description: Geçersiz ID formatı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yetkisiz erişim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/drivers/{id}/location:
+    patch:
+      tags:
+        - Drivers
+      summary: Sürücü konumunu güncelle
+      description: Sadece sürücünün GPS konumunu günceller
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Sürücü ID'si (MongoDB ObjectID)
+          schema:
+            type: string
+            example: 507f1f77bcf86cd799439011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLocationRequest'
+      responses:
+        '200':
+          description: Konum güncelleme başarılı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Location updated successfully
+        '400':
+          description: Geçersiz istek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yetkisiz erişim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/drivers/nearby:
+    post:
+      tags:
+        - Drivers
+      summary: Yakındaki sürücüleri bul
+      description: Belirtilen konum ve yarıçapa göre yakındaki sürücüleri mesafeye göre sıralı şekilde getirir
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NearbyDriverRequest'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    description: Bulunan sürücü sayısı
+                  drivers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DriverWithDistance'
+        '400':
+          description: Geçersiz istek
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yetkisiz erişim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Sunucu hatası
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Health Check Endpoints
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Servis sağlık kontrolü
+      description: Servisin çalışır durumda olup olmadığını kontrol eder
+      responses:
+        '200':
+          description: Servis çalışıyor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: api-gateway
+                  database:
+                    type: string
+                    example: connected
+                    description: Sadece driver-service'te mevcut
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token ile kimlik doğrulama. Header'a "Bearer <token>" formatında eklenmelidir.
+
+  schemas:
+    Driver:
+      type: object
+      properties:
+        id:
+          type: string
+          description: MongoDB ObjectID
+          example: 507f1f77bcf86cd799439011
+        firstName:
+          type: string
+          example: Mehmet
+        lastName:
+          type: string
+          example: Yılmaz
+        plate:
+          type: string
+          description: Araç plakası
+          example: 34ABC123
+        taxiType:
+          type: string
+          description: Taksi tipi
+          example: Sarı Taksi
+        carBrand:
+          type: string
+          description: Araç markası
+          example: Toyota
+        carModel:
+          type: string
+          description: Araç modeli
+          example: Corolla
+        location:
+          $ref: '#/components/schemas/Location'
+        createdAt:
+          type: string
+          format: date-time
+          description: Oluşturulma zamanı
+        updatedAt:
+          type: string
+          format: date-time
+          description: Son güncellenme zamanı
+
+    Location:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          description: Enlem (latitude)
+          example: 41.0082
+        lon:
+          type: number
+          format: double
+          description: Boylam (longitude)
+          example: 28.9784
+
+    CreateDriverRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - plate
+        - taksiType
+        - carBrand
+        - carModel
+        - lat
+        - lon
+      properties:
+        firstName:
+          type: string
+          example: Mehmet
+        lastName:
+          type: string
+          example: Yılmaz
+        plate:
+          type: string
+          example: 34ABC123
+        taksiType:
+          type: string
+          example: Sarı Taksi
+        carBrand:
+          type: string
+          example: Toyota
+        carModel:
+          type: string
+          example: Corolla
+        lat:
+          type: number
+          format: double
+          example: 41.0082
+        lon:
+          type: number
+          format: double
+          example: 28.9784
+
+    UpdateDriverRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+          example: Mehmet
+        lastName:
+          type: string
+          example: Yılmaz
+        plate:
+          type: string
+          example: 34ABC123
+        taksiType:
+          type: string
+          example: Sarı Taksi
+        carBrand:
+          type: string
+          example: Toyota
+        carModel:
+          type: string
+          example: Corolla
+        lat:
+          type: number
+          format: double
+          example: 41.0082
+        lon:
+          type: number
+          format: double
+          example: 28.9784
+
+    UpdateLocationRequest:
+      type: object
+      required:
+        - lat
+        - lon
+      properties:
+        lat:
+          type: number
+          format: double
+          description: Yeni enlem değeri
+          example: 41.0082
+        lon:
+          type: number
+          format: double
+          description: Yeni boylam değeri
+          example: 28.9784
+
+    NearbyDriverRequest:
+      type: object
+      required:
+        - lat
+        - lon
+      properties:
+        lat:
+          type: number
+          format: double
+          description: Arama yapılacak konum enlemi
+          example: 41.0082
+        lon:
+          type: number
+          format: double
+          description: Arama yapılacak konum boylamı
+          example: 28.9784
+        radius:
+          type: number
+          format: double
+          description: Arama yarıçapı (km cinsinden). Varsayılan 6 km
+          example: 6.0
+          default: 6.0
+
+    DriverWithDistance:
+      allOf:
+        - $ref: '#/components/schemas/Driver'
+        - type: object
+          properties:
+            distance:
+              type: number
+              format: double
+              description: Sürücünün belirtilen konuma uzaklığı (km)
+              example: 2.5
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Hata mesajı
+          example: Invalid credentials

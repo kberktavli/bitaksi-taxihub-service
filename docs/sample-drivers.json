@@ -1,0 +1,102 @@
+[
+  {
+    "firstName": "Mehmet",
+    "lastName": "Yılmaz",
+    "plate": "34ABC123",
+    "taksiType": "Sarı Taksi",
+    "carBrand": "Toyota",
+    "carModel": "Corolla",
+    "lat": 41.0082,
+    "lon": 28.9784
+  },
+  {
+    "firstName": "Ahmet",
+    "lastName": "Kaya",
+    "plate": "34XYZ789",
+    "taksiType": "Mavi Taksi",
+    "carBrand": "Renault",
+    "carModel": "Symbol",
+    "lat": 41.0150,
+    "lon": 28.9800
+  },
+  {
+    "firstName": "Ayşe",
+    "lastName": "Demir",
+    "plate": "06DEF456",
+    "taksiType": "Sarı Taksi",
+    "carBrand": "Hyundai",
+    "carModel": "Accent",
+    "lat": 39.9334,
+    "lon": 32.8597
+  },
+  {
+    "firstName": "Fatma",
+    "lastName": "Şahin",
+    "plate": "35GHI789",
+    "taksiType": "Turuncı Taksi",
+    "carBrand": "Fiat",
+    "carModel": "Linea",
+    "lat": 38.4237,
+    "lon": 27.1428
+  },
+  {
+    "firstName": "Ali",
+    "lastName": "Öz",
+    "plate": "34JKL012",
+    "taksiType": "Sarı Taksi",
+    "carBrand": "Volkswagen",
+    "carModel": "Jetta",
+    "lat": 41.0200,
+    "lon": 28.9650
+  },
+  {
+    "firstName": "Zeynep",
+    "lastName": "Arslan",
+    "plate": "34MNO345",
+    "taksiType": "Mavi Taksi",
+    "carBrand": "Skoda",
+    "carModel": "Rapid",
+    "lat": 41.0100,
+    "lon": 28.9900
+  },
+  {
+    "firstName": "Mustafa",
+    "lastName": "Çelik",
+    "plate": "16PQR678",
+    "taksiType": "Sarı Taksi",
+    "carBrand": "Seat",
+    "carModel": "Toledo",
+    "lat": 40.1885,
+    "lon": 29.0610
+  },
+  {
+    "firstName": "Emine",
+    "lastName": "Aydın",
+    "plate": "34STU901",
+    "taksiType": "Sarı Taksi",
+    "carBrand": "Toyota",
+    "carModel": "Corolla",
+    "lat": 41.0050,
+    "lon": 28.9750
+  },
+  {
+    "firstName": "Hüseyin",
+    "lastName": "Koç",
+    "plate": "34VWX234",
+    "taksiType": "Mavi Taksi",
+    "carBrand": "Renault",
+    "carModel": "Megane",
+    "lat": 41.0120,
+    "lon": 28.9820
+  },
+  {
+    "firstName": "Hatice",
+    "lastName": "Yıldız",
+    "plate": "06YZA567",
+    "taksiType": "Sarı Taksi",
+    "carBrand": "Hyundai",
+    "carModel": "Elantra",
+    "lat": 39.9208,
+    "lon": 32.8541
+  }
+]
